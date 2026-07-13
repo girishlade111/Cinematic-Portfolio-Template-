@@ -3,1327 +3,383 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Girish Lade | Building the Future with AI</title>
-    
-    <!-- Fonts for Cinematic Typography -->
+    <meta name="description" content="Girish Lade — A Documentary Portfolio. AI developer, founder, and builder of intelligent systems.">
+    <title>GIRISH LADE — A Documentary Portfolio</title>
+
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@300;400;500&family=Montserrat:wght@200;400;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 
-    <style>
-        /* ========================================
-           CSS START: VARIABLES & RESET
-           ======================================== */
-        :root {
-            --bg-color: #0e0e0e;
-            --accent-orange: #ff5e00;
-            --accent-orange-glow: rgba(255, 94, 0, 0.4);
-            --accent-blue: #00e5ff;
-            --accent-blue-glow: rgba(0, 229, 255, 0.4);
-            --text-main: #f0f0f0;
-            --text-muted: #888888;
-            --font-heading: 'Montserrat', sans-serif;
-            --font-body: 'Inter', sans-serif;
-            --font-cinematic: 'Cinzel', serif;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            font-family: var(--font-body);
-            overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
-            background-image: radial-gradient(circle at 50% 50%, #1a1a1a 0%, #0e0e0e 100%);
-        }
-
-        /* ========================================
-           CINEMATIC OVERLAYS
-           ======================================== */
-        .noise-overlay {
-            position: fixed;
-            top: 0; left: 0; width: 100vw; height: 100vh;
-            pointer-events: none;
-            z-index: 9998;
-            opacity: 0.04;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-        }
-
-        .vignette {
-            position: fixed;
-            top: 0; left: 0; width: 100vw; height: 100vh;
-            pointer-events: none;
-            z-index: 9997;
-            box-shadow: inset 0 0 200px rgba(0,0,0,0.9);
-        }
-
-        /* ========================================
-           DOCUMENTARY CAMERA UI
-           ======================================== */
-        .cinematic-bar {
-            position: fixed;
-            left: 0;
-            width: 100vw;
-            height: 8vh;
-            background: #000;
-            z-index: 9996;
-            pointer-events: none;
-        }
-        .cinematic-bar.top { top: 0; }
-        .cinematic-bar.bottom { bottom: 0; }
-
-        .camera-ui {
-            position: fixed;
-            top: 0; left: 0; width: 100vw; height: 100vh;
-            pointer-events: none;
-            z-index: 9998;
-            padding: 2rem 3rem;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            font-family: 'Courier New', Courier, monospace; /* Monospace for camera data */
-            color: rgba(255, 255, 255, 0.6);
-            font-size: 0.9rem;
-            letter-spacing: 2px;
-        }
-
-        .camera-top, .camera-bottom {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .rec-indicator {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            color: #ff3333;
-            font-weight: bold;
-        }
-
-        .rec-dot {
-            width: 12px; height: 12px;
-            background-color: #ff3333;
-            border-radius: 50%;
-            animation: recBlink 1s infinite;
-        }
-
-        @keyframes recBlink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0; }
-        }
-
-        .chapter-marker {
-            color: var(--text-muted);
-            font-size: 0.8rem;
-        }
-        
-        .act-prefix {
-            color: var(--text-muted);
-            font-size: 0.8rem;
-            display: block;
-            margin-bottom: 0.5rem;
-            letter-spacing: 4px;
-        }
-
-        #particle-canvas {
-            position: fixed;
-            top: 0; left: 0; width: 100vw; height: 100vh;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .energy-flash {
-            position: fixed;
-            top: 0; left: -100%; width: 50vw; height: 2px;
-            background: linear-gradient(90deg, transparent, var(--accent-orange), transparent);
-            z-index: 9999;
-            box-shadow: 0 0 20px var(--accent-orange);
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        /* ========================================
-           GLOBAL ANIMATION CLASSES
-           ======================================== */
-        .reveal-up {
-            opacity: 0;
-            transform: translateY(40px);
-            transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        
-        .reveal-up.active {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .delay-1 { transition-delay: 0.2s; }
-        .delay-2 { transition-delay: 0.4s; }
-        .delay-3 { transition-delay: 0.6s; }
-
-        section {
-            position: relative;
-            z-index: 10;
-            padding: 100px 5%;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-        .section-title {
-            font-family: var(--font-heading);
-            font-size: 1.5rem;
-            letter-spacing: 8px;
-            color: var(--accent-orange);
-            text-transform: uppercase;
-            margin-bottom: 2rem;
-            position: relative;
-            display: inline-block;
-        }
-
-        .section-title::after {
-            content: '';
-            position: absolute;
-            left: 0; bottom: -10px;
-            height: 1px;
-            width: 0;
-            background: var(--accent-orange);
-            transition: width 1s ease-in-out;
-            box-shadow: 0 0 10px var(--accent-orange);
-        }
-
-        .section-title.active::after {
-            width: 100%;
-        }
-
-        /* ========================================
-           DOCUMENTARY SPECIFIC COMPONENTS
-           ======================================== */
-        .focus-reveal {
-            filter: blur(15px);
-            opacity: 0;
-            transform: scale(1.05);
-            transition: filter 1.5s cubic-bezier(0.2, 1, 0.2, 1), opacity 1.5s ease, transform 1.5s ease;
-        }
-        
-        .focus-reveal.active {
-            filter: blur(0);
-            opacity: 1;
-            transform: scale(1);
-        }
-
-        .lower-third {
-            background: linear-gradient(90deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.7) 60%, transparent 100%);
-            border-left: 5px solid #ff3333; /* Camera REC red */
-            padding: 2rem 3rem;
-            display: inline-block;
-            backdrop-filter: blur(8px);
-            position: relative;
-            box-shadow: -10px 10px 30px rgba(0,0,0,0.5);
-        }
-        
-        .lower-third::before {
-            content: 'SUBJECT PROFILE // RECORDING';
-            position: absolute;
-            top: -12px; left: 0;
-            background: #ff3333;
-            color: #fff;
-            font-size: 0.65rem;
-            padding: 3px 8px;
-            font-weight: bold;
-            letter-spacing: 3px;
-            font-family: monospace;
-        }
-
-        .subtitle-container {
-            margin-top: auto; 
-            padding-bottom: 10vh; 
-            display: flex; 
-            flex-direction: column; 
-            align-items: center;
-            z-index: 20;
-        }
-
-        .subtitle-cc {
-            display: inline-block;
-            background: rgba(0, 0, 0, 0.85);
-            color: #f0f0f0;
-            font-family: var(--font-body);
-            font-size: clamp(1.1rem, 2vw, 1.8rem);
-            padding: 6px 16px;
-            margin: 3px 0;
-            line-height: 1.5;
-            text-align: center;
-            border-radius: 3px;
-            text-shadow: 1px 1px 2px #000;
-        }
-        
-        .subtitle-speaker {
-            color: #ffd700; /* Standard documentary yellow for speakers */
-            font-size: clamp(0.8rem, 1.2vw, 1rem);
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            margin-bottom: 10px;
-            font-weight: bold;
-            background: rgba(0,0,0,0.9);
-        }
-
-        .archival-stamp {
-            position: absolute;
-            top: 15px; right: 15px;
-            font-family: monospace;
-            color: rgba(255, 255, 255, 0.4);
-            font-size: 0.7rem;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 3px 8px;
-            letter-spacing: 2px;
-            background: rgba(0,0,0,0.5);
-            z-index: 10;
-        }
-
-        .credits-wrapper {
-            width: 100%;
-            text-align: center;
-            font-family: var(--font-body);
-            transform: translateY(100px);
-            opacity: 0;
-            transition: all 2s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .credits-wrapper.active {
-            transform: translateY(0);
-            opacity: 1;
-        }
-        
-        .credit-role {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 4px;
-            margin-bottom: 0.3rem;
-        }
-
-        .credit-name {
-            color: #fff;
-            font-size: 1.8rem;
-            margin-bottom: 3rem;
-            font-weight: 500;
-            letter-spacing: 2px;
-            font-family: var(--font-cinematic);
-        }
-
-        /* ========================================
-           HERO SECTION
-           ======================================== */
-        #hero {
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 8%;
-        }
-
-        .hero-content {
-            flex: 1;
-            z-index: 2;
-        }
-
-        .hero-title {
-            font-family: var(--font-heading);
-            font-size: clamp(3rem, 6vw, 6rem);
-            font-weight: 900;
-            line-height: 1.1;
-            letter-spacing: -2px;
-            margin-bottom: 1rem;
-            text-transform: uppercase;
-            overflow: hidden;
-        }
-
-        .hero-title .letter {
-            display: inline-block;
-            opacity: 0;
-            transform: translateY(100%);
-            transition: opacity 0.8s cubic-bezier(0.2, 1, 0.2, 1), transform 0.8s cubic-bezier(0.2, 1, 0.2, 1);
-        }
-
-        .hero-title.active .letter {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .hero-subtitle-wrapper {
-            font-family: var(--font-body);
-            font-size: clamp(1rem, 1.5vw, 1.5rem);
-            color: var(--accent-blue);
-            margin-bottom: 2rem;
-            font-weight: 300;
-            letter-spacing: 2px;
-            height: 30px; /* Prevent layout shift */
-        }
-
-        .typed-cursor {
-            display: inline-block;
-            width: 2px;
-            height: 1.2em;
-            background-color: var(--accent-blue);
-            vertical-align: middle;
-            animation: blink 1s step-end infinite;
-        }
-
-        @keyframes blink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0; }
-        }
-
-        .hero-caption {
-            font-family: var(--font-cinematic);
-            font-size: 1.1rem;
-            color: var(--text-muted);
-            font-style: italic;
-            border-left: 2px solid var(--accent-orange);
-            padding-left: 1rem;
-            opacity: 0;
-            transform: translateX(-20px);
-            transition: all 1s ease 2s; /* Delayed fade in */
-        }
-
-        .hero-caption.active {
-            opacity: 1;
-            transform: translateX(0);
-        }
-
-        .hero-visual {
-            flex: 1;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            position: relative;
-        }
-
-        .avatar-wrapper {
-            position: relative;
-            width: 350px;
-            height: 350px;
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            opacity: 0;
-            transform: scale(1.1);
-            filter: blur(10px);
-            transition: all 2s cubic-bezier(0.16, 1, 0.3, 1) 0.5s;
-        }
-
-        .avatar-wrapper.active {
-            opacity: 1;
-            transform: scale(1);
-            filter: blur(0);
-        }
-
-        .avatar {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            object-fit: cover;
-            position: relative;
-            z-index: 2;
-            box-shadow: 0 0 50px rgba(0,0,0,0.8);
-            filter: grayscale(20%) contrast(110%);
-        }
-
-        .energy-ring {
-            position: absolute;
-            top: -10px; left: -10px; right: -10px; bottom: -10px;
-            border-radius: 50%;
-            border: 1px solid transparent;
-            background: linear-gradient(45deg, var(--accent-orange), transparent, var(--accent-blue)) border-box;
-            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: destination-out;
-            mask-composite: exclude;
-            animation: rotateRing 10s linear infinite;
-            z-index: 1;
-            opacity: 0.7;
-        }
-
-        .energy-ring-2 {
-            position: absolute;
-            top: -25px; left: -25px; right: -25px; bottom: -25px;
-            border-radius: 50%;
-            border: 1px dashed rgba(255, 94, 0, 0.3);
-            animation: rotateRing 15s linear infinite reverse;
-            z-index: 1;
-        }
-
-        @keyframes rotateRing {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        .scroll-indicator {
-            position: absolute;
-            bottom: 40px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
-            opacity: 0;
-            animation: fadeIn 1s forwards 3s;
-        }
-
-        .scroll-line {
-            width: 1px;
-            height: 60px;
-            background: linear-gradient(to bottom, var(--text-muted), transparent);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .scroll-dot {
-            position: absolute;
-            top: 0;
-            left: -1px;
-            width: 3px;
-            height: 10px;
-            background: var(--accent-orange);
-            border-radius: 2px;
-            animation: scrollDown 2s infinite cubic-bezier(0.15, 0.41, 0.69, 0.94);
-        }
-
-        @keyframes scrollDown {
-            0% { top: -10px; opacity: 0; }
-            30% { opacity: 1; }
-            100% { top: 60px; opacity: 0; }
-        }
-        @keyframes fadeIn { to { opacity: 1; } }
-
-        /* ========================================
-           SECTION 1: ORIGIN STORY
-           ======================================== */
-        #origin {
-            max-width: 900px;
-            margin: 0 auto;
-            text-align: center;
-        }
-
-        .narrative-text {
-            font-family: var(--font-cinematic);
-            font-size: clamp(1.5rem, 3vw, 2.5rem);
-            line-height: 1.6;
-            color: var(--text-main);
-            margin-bottom: 2rem;
-        }
-
-        .narrative-line {
-            display: block;
-            opacity: 0;
-            transform: translateY(20px);
-            transition: all 1s ease;
-        }
-
-        .narrative-line.active {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .origin-details {
-            display: flex;
-            justify-content: center;
-            gap: 3rem;
-            margin-top: 3rem;
-            font-family: var(--font-body);
-            font-size: 0.9rem;
-            color: var(--accent-blue);
-            letter-spacing: 1px;
-            flex-wrap: wrap;
-        }
-
-        .detail-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 5px;
-        }
-        .detail-value { color: var(--text-main); font-weight: bold; font-size: 1.1rem;}
-
-        /* ========================================
-           SECTION 2: SKILL SET (POWER SYSTEM)
-           ======================================== */
-        #skills {
-            padding: 100px 8%;
-        }
-
-        .skills-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 2rem;
-            margin-top: 3rem;
-            perspective: 1000px;
-        }
-
-        .skill-card {
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255,255,255,0.05);
-            padding: 2.5rem 2rem;
-            border-radius: 12px;
-            position: relative;
-            overflow: hidden;
-            transform-style: preserve-3d;
-            transition: transform 0.1s;
-            cursor: pointer;
-        }
-
-        .skill-card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: radial-gradient(circle at 50% 0%, var(--accent-orange-glow), transparent 70%);
-            opacity: 0;
-            transition: opacity 0.5s ease;
-            z-index: 0;
-        }
-
-        .skill-card:hover::before {
-            opacity: 0.3;
-        }
-
-        .skill-card::after {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            border-radius: 12px;
-            border: 2px solid transparent;
-            background: linear-gradient(45deg, var(--accent-orange), var(--accent-blue)) border-box;
-            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: destination-out;
-            mask-composite: exclude;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
-        .skill-card:hover::after {
-            opacity: 1;
-        }
-
-        .skill-category {
-            font-family: var(--font-heading);
-            font-size: 0.8rem;
-            color: var(--accent-orange);
-            letter-spacing: 2px;
-            margin-bottom: 1rem;
-            position: relative;
-            z-index: 1;
-            transform: translateZ(30px);
-        }
-
-        .skill-list {
-            list-style: none;
-            position: relative;
-            z-index: 1;
-            transform: translateZ(20px);
-        }
-
-        .skill-list li {
-            font-size: 1.1rem;
-            margin-bottom: 0.8rem;
-            color: #ccc;
-            display: flex;
-            align-items: center;
-        }
-
-        .skill-list li::before {
-            content: '▹';
-            color: var(--accent-blue);
-            margin-right: 10px;
-            font-size: 1.2rem;
-        }
-
-        /* ========================================
-           SECTION 3: CURRENT MISSION (TIMELINE)
-           ======================================== */
-        #mission {
-            padding: 100px 8%;
-            align-items: center;
-        }
-
-        .timeline {
-            position: relative;
-            max-width: 800px;
-            width: 100%;
-            margin-top: 4rem;
-        }
-
-        .timeline::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 50%;
-            transform: translateX(-50%);
-            width: 2px;
-            height: 100%;
-            background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.1), var(--accent-blue), rgba(255,255,255,0.1), transparent);
-        }
-
-        .timeline-item {
-            display: flex;
-            justify-content: flex-end;
-            padding-right: 50%;
-            position: relative;
-            margin-bottom: 4rem;
-            width: 100%;
-            opacity: 0;
-            transform: translateY(30px);
-            transition: all 0.8s ease;
-        }
-
-        .timeline-item:nth-child(even) {
-            justify-content: flex-start;
-            padding-right: 0;
-            padding-left: 50%;
-        }
-
-        .timeline-item.active {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .timeline-node {
-            position: absolute;
-            top: 50%; left: 50%;
-            transform: translate(-50%, -50%) scale(0);
-            width: 16px; height: 16px;
-            border-radius: 50%;
-            background: var(--bg-color);
-            border: 2px solid var(--accent-blue);
-            box-shadow: 0 0 15px var(--accent-blue-glow);
-            z-index: 2;
-            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.3s;
-        }
-
-        .timeline-item.active .timeline-node {
-            transform: translate(-50%, -50%) scale(1);
-        }
-
-        .timeline-content {
-            width: 80%;
-            padding: 2rem;
-            background: rgba(255,255,255,0.02);
-            border: 1px solid rgba(255,255,255,0.05);
-            border-radius: 8px;
-            position: relative;
-            transition: all 0.3s ease;
-        }
-
-        .timeline-item:nth-child(odd) .timeline-content {
-            text-align: right;
-            margin-right: 30px;
-        }
-
-        .timeline-item:nth-child(even) .timeline-content {
-            text-align: left;
-            margin-left: 30px;
-        }
-
-        .timeline-content:hover {
-            border-color: rgba(0, 229, 255, 0.3);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            transform: translateY(-5px);
-        }
-
-        .timeline-title {
-            font-family: var(--font-heading);
-            color: var(--accent-blue);
-            font-size: 1.2rem;
-            margin-bottom: 0.5rem;
-        }
-
-        .timeline-desc {
-            color: var(--text-muted);
-            line-height: 1.6;
-        }
-
-        /* ========================================
-           SECTION 4: VISION
-           ======================================== */
-        #vision {
-            text-align: center;
-            padding: 150px 5%;
-            position: relative;
-            overflow: hidden;
-        }
-
-        #vision::before {
-            content: '';
-            position: absolute;
-            top: -50%; left: -50%; width: 200%; height: 200%;
-            background: radial-gradient(circle at center, rgba(0, 229, 255, 0.05) 0%, transparent 50%);
-            z-index: -1;
-            animation: slowPulse 10s ease-in-out infinite alternate;
-        }
-
-        @keyframes slowPulse {
-            0% { transform: scale(1); opacity: 0.5; }
-            100% { transform: scale(1.2); opacity: 1; }
-        }
-
-        .vision-text {
-            font-size: clamp(1.2rem, 2vw, 1.8rem);
-            line-height: 2;
-            max-width: 800px;
-            margin: 0 auto 2rem;
-            color: #d0d0d0;
-        }
-
-        .highlight {
-            color: var(--accent-orange);
-            font-weight: 500;
-        }
-
-        /* ========================================
-           SECTION 5: FINAL STATEMENT
-           ======================================== */
-        #closing {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            background: #000;
-            position: relative;
-            z-index: 20;
-        }
-
-        .closing-main {
-            font-family: var(--font-heading);
-            font-size: clamp(2rem, 5vw, 5rem);
-            font-weight: 900;
-            text-transform: uppercase;
-            letter-spacing: 5px;
-            margin-bottom: 2rem;
-            opacity: 0;
-            transform: scale(0.9);
-            transition: all 2s cubic-bezier(0.2, 1, 0.2, 1);
-        }
-
-        .closing-main.active {
-            opacity: 1;
-            transform: scale(1);
-            text-shadow: 0 0 40px rgba(255, 255, 255, 0.2);
-        }
-
-        .closing-sub {
-            font-family: var(--font-body);
-            font-size: clamp(1rem, 1.5vw, 1.5rem);
-            color: var(--accent-orange);
-            letter-spacing: 3px;
-            opacity: 0;
-            transition: opacity 2s ease 1s;
-        }
-
-        .closing-sub.active {
-            opacity: 1;
-        }
-
-        /* ========================================
-           RESPONSIVE DESIGN
-           ======================================== */
-        @media (max-width: 968px) {
-            #hero {
-                flex-direction: column-reverse;
-                text-align: center;
-                justify-content: center;
-                gap: 4rem;
-            }
-            .hero-caption {
-                border-left: none;
-                border-top: 2px solid var(--accent-orange);
-                padding-left: 0;
-                padding-top: 1rem;
-                display: inline-block;
-            }
-            .timeline::before { left: 20px; }
-            .timeline-item, .timeline-item:nth-child(even) {
-                justify-content: flex-start;
-                padding-left: 60px;
-                padding-right: 0;
-            }
-            .timeline-node { left: 20px; transform: translate(-50%, -50%) scale(0); }
-            .timeline-item.active .timeline-node { transform: translate(-50%, -50%) scale(1); }
-            .timeline-content, .timeline-item:nth-child(odd) .timeline-content, .timeline-item:nth-child(even) .timeline-content {
-                width: 100%;
-                text-align: left;
-                margin: 0;
-            }
-            .avatar-wrapper { width: 280px; height: 280px; }
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <!-- Cinematic Overlays -->
-    <div class="noise-overlay"></div>
-    <div class="vignette"></div>
-    
-    <!-- Camera UI / Letterbox -->
-    <div class="cinematic-bar top"></div>
-    <div class="cinematic-bar bottom"></div>
-    <div class="camera-ui">
-        <div class="camera-top">
-            <div class="rec-indicator"><div class="rec-dot"></div> REC</div>
-            <div>ISO 800</div>
-            <div>F 2.8</div>
-        </div>
-        <div class="camera-bottom">
-            <div>CH 1/2 AUDIO</div>
-            <div id="timecode">00:00:00:00</div>
+    <!-- ====================== PRELOADER ====================== -->
+    <div class="preloader" id="preloader">
+        <div class="preloader-inner">
+            <div class="pl-count" id="pl-count">00</div>
+            <div class="pl-label">LOADING FOOTAGE</div>
+            <div class="pl-bar"><span class="pl-bar-fill" id="pl-bar-fill"></span></div>
+            <div class="pl-reel">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
         </div>
     </div>
 
-    <canvas id="particle-canvas"></canvas>
-    <div class="energy-flash" id="energy-flash"></div>
+    <!-- ====================== FILM OVERLAYS ====================== -->
+    <div class="grain" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="letterbox top" aria-hidden="true"></div>
+    <div class="letterbox bottom" aria-hidden="true"></div>
 
-    <!-- Hero Section -->
-    <section id="hero" class="focus-reveal">
-        <div class="hero-content">
-            <div class="lower-third reveal-up">
-                <h1 class="hero-title" id="main-title">GIRISH LADE</h1>
-                <div class="hero-subtitle-wrapper">
-                    <span id="typed-text"></span><span class="typed-cursor"></span>
+    <!-- ====================== CUSTOM CURSOR ====================== -->
+    <div class="cursor" id="cursor" aria-hidden="true">
+        <div class="cursor-dot"></div>
+        <div class="cursor-ring"></div>
+        <div class="cursor-label" id="cursor-label">VIEW</div>
+    </div>
+
+    <!-- ====================== CAMERA HUD ====================== -->
+    <div class="hud" aria-hidden="true">
+        <div class="hud-top">
+            <div class="rec"><span class="rec-dot"></span> REC</div>
+            <div class="hud-meta">
+                <span>ISO 800</span>
+                <span>f/2.8</span>
+                <span>24FPS</span>
+            </div>
+            <div class="timecode" id="timecode">01:00:00:00</div>
+        </div>
+        <div class="hud-bottom">
+            <div class="hud-meta">
+                <span>CH 1/2 AUDIO</span>
+                <span id="location-tag">SOLAPUR · MH</span>
+            </div>
+            <div class="hud-title">A FILM BY — LADE STACK</div>
+        </div>
+    </div>
+
+    <!-- ====================== PROGRESS BAR ====================== -->
+    <div class="scroll-progress" aria-hidden="true"><span id="progress-fill"></span></div>
+
+    <!-- ====================== NAVIGATION ====================== -->
+    <header class="nav" id="nav">
+        <a href="#hero" class="nav-logo" data-cursor>GL<span>.</span></a>
+        <nav class="nav-links">
+            <a href="#origin" data-cursor>01 / Origin</a>
+            <a href="#capabilities" data-cursor>02 / Capabilities</a>
+            <a href="#reel" data-cursor>03 / The Reel</a>
+            <a href="#timeline" data-cursor>04 / Timeline</a>
+            <a href="#voice" data-cursor>05 / Voice</a>
+        </nav>
+        <a href="#contact" class="nav-cta" data-cursor>Contact</a>
+        <button class="nav-burger" id="nav-burger" aria-label="Menu"><span></span><span></span></button>
+    </header>
+
+    <!-- ====================== SIDE SCENE DOTS ====================== -->
+    <div class="scene-nav" id="scene-nav" aria-hidden="true">
+        <a href="#hero" class="scene-dot active" data-label="Intro"><span></span></a>
+        <a href="#origin" class="scene-dot" data-label="Origin"><span></span></a>
+        <a href="#capabilities" class="scene-dot" data-label="Capabilities"><span></span></a>
+        <a href="#reel" class="scene-dot" data-label="The Reel"><span></span></a>
+        <a href="#timeline" class="scene-dot" data-label="Timeline"><span></span></a>
+        <a href="#voice" class="scene-dot" data-label="Voice"><span></span></a>
+        <a href="#contact" class="scene-dot" data-label="Credits"><span></span></a>
+    </div>
+
+    <main>
+
+        <!-- ====================== HERO ====================== -->
+        <section id="hero" class="hero" data-scene>
+            <div class="hero-bg" id="hero-bg"></div>
+            <div class="hero-grid" aria-hidden="true"></div>
+
+            <div class="hero-content">
+                <div class="hero-eyebrow">
+                    <span class="act-tag">FEATURE DOCUMENTARY</span>
+                    <span class="hero-eyebrow-line"></span>
+                    <span>RUNTIME — ∞ MIN</span>
                 </div>
-                <p class="hero-caption" id="hero-caption">FILE NO: AI-882 // CLASSIFIED INTEL</p>
-            </div>
-        </div>
-        <div class="hero-visual">
-            <div class="avatar-wrapper" id="avatar-container">
-                <div class="energy-ring"></div>
-                <div class="energy-ring-2"></div>
-                <!-- Documentary Style SVG Profile Avatar -->
-                <svg class="avatar" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-                    <defs>
-                        <radialGradient id="bgGrad" cx="50%" cy="50%" r="50%">
-                            <stop offset="0%" stop-color="#111111"/>
-                            <stop offset="100%" stop-color="#000000"/>
-                        </radialGradient>
-                        <linearGradient id="rimLight" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#00e5ff"/>
-                            <stop offset="50%" stop-color="#444444"/>
-                            <stop offset="100%" stop-color="#ff5e00"/>
-                        </linearGradient>
-                    </defs>
-                    
-                    <!-- Base Plate -->
-                    <rect width="400" height="400" fill="url(#bgGrad)"/>
-                    
-                    <!-- Tech Grid -->
-                    <g stroke="rgba(0, 229, 255, 0.08)" stroke-width="1">
-                        <path d="M 0 50 L 400 50 M 0 100 L 400 100 M 0 150 L 400 150 M 0 200 L 400 200 M 0 250 L 400 250 M 0 300 L 400 300 M 0 350 L 400 350" />
-                        <path d="M 50 0 L 50 400 M 100 0 L 100 400 M 150 0 L 150 400 M 200 0 L 200 400 M 250 0 L 250 400 M 300 0 L 300 400 M 350 0 L 350 400" />
-                    </g>
 
-                    <!-- Target Tracking UI -->
-                    <circle cx="200" cy="200" r="140" fill="none" stroke="rgba(255, 94, 0, 0.15)" stroke-width="2" stroke-dasharray="10 5"/>
-                    <circle cx="200" cy="200" r="120" fill="none" stroke="rgba(0, 229, 255, 0.15)" stroke-width="1" stroke-dasharray="4 8"/>
+                <h1 class="hero-title" aria-label="Girish Lade">
+                    <span class="line"><span class="word">GIRISH</span></span>
+                    <span class="line"><span class="word">LADE</span></span>
+                </h1>
 
-                    <!-- Subject Silhouette (Mysterious Developer) -->
-                    <!-- Head -->
-                    <path d="M 200 100 C 160 100, 140 140, 140 180 C 140 220, 160 250, 180 270 C 180 270, 190 290, 190 310 L 210 310 C 210 290, 220 270, 220 270 C 240 250, 260 220, 260 180 C 260 140, 240 100, 200 100 Z" fill="#0a0a0a" stroke="url(#rimLight)" stroke-width="3"/>
-                    
-                    <!-- Shoulders / Torso -->
-                    <path d="M 190 310 C 150 310, 100 360, 80 400 L 320 400 C 300 360, 250 310, 210 310 Z" fill="#0a0a0a" stroke="url(#rimLight)" stroke-width="3"/>
-                    
-                    <!-- Cybernetic/AI Mind Connections -->
-                    <g fill="none" stroke="#00e5ff" stroke-width="1.5" opacity="0.6">
-                        <path d="M 170 140 L 190 160 L 180 180" />
-                        <path d="M 230 140 L 210 160 L 220 180" />
-                        <path d="M 190 160 L 210 160" />
-                        <circle cx="170" cy="140" r="3" fill="#00e5ff" />
-                        <circle cx="230" cy="140" r="3" fill="#ff5e00" />
-                        <circle cx="180" cy="180" r="2" fill="#00e5ff" />
-                        <circle cx="220" cy="180" r="2" fill="#00e5ff" />
-                    </g>
+                <div class="hero-sub" id="hero-sub">
+                    <span class="sub-static">AI Developer</span>
+                    <span class="sub-sep">·</span>
+                    <span class="sub-rotate" id="sub-rotate">Founder</span>
+                </div>
 
-                    <!-- Scan Line / HUD Elements -->
-                    <rect x="0" y="198" width="400" height="2" fill="rgba(0, 229, 255, 0.4)">
-                        <animate attributeName="y" values="-20;420;-20" dur="5s" repeatCount="indefinite" />
-                    </rect>
-                    <path d="M 190 200 L 210 200 M 200 190 L 200 210" stroke="#ff3333" stroke-width="2" opacity="0.8"/>
-                    
-                    <!-- Data / Tech Overlays -->
-                    <text x="125" y="380" fill="rgba(0, 229, 255, 0.5)" font-family="monospace" font-size="12" letter-spacing="4">SUBJECT // LADE</text>
-                    <text x="145" y="60" fill="rgba(255, 94, 0, 0.5)" font-family="monospace" font-size="10" letter-spacing="2">SCAN INITIALIZED</text>
-                </svg>
-            </div>
-        </div>
-        <div class="scroll-indicator">
-            <span style="font-size: 0.7rem; letter-spacing: 2px; color: var(--text-muted); text-transform: uppercase;">Scroll to Play</span>
-            <div class="scroll-line"><div class="scroll-dot"></div></div>
-        </div>
-    </section>
-
-    <!-- Section 1: Origin Story -->
-    <section id="origin" class="focus-reveal">
-        <!-- Floating Chapter Title -->
-        <div style="position: absolute; top: 120px; left: 5%; opacity: 0.6;">
-            <h2 class="section-title reveal-up"><span class="act-prefix">ACT I</span> The Origin</h2>
-        </div>
-        
-        <!-- Cinematic Subtitles -->
-        <div class="subtitle-container">
-            <span class="subtitle-cc subtitle-speaker narrative-line">[Narrator V.O.]</span>
-            <span class="subtitle-cc narrative-line">From Solapur, Maharashtra —</span><br>
-            <span class="subtitle-cc narrative-line delay-1">emerged a developer who refused to build ordinary software.</span><br>
-            <span class="subtitle-cc narrative-line delay-2">Specializing in AI-powered tools and cloud-native architectures,</span><br>
-            <span class="subtitle-cc narrative-line delay-3">Girish transforms complex problems into elegant, intelligent systems.</span>
-        </div>
-    </section>
-
-    <!-- Section 2: Skills (Power System) -->
-    <section id="skills" class="focus-reveal">
-        <h2 class="section-title reveal-up"><span class="act-prefix">EXHIBIT A</span> Capability Matrix</h2>
-        <div class="skills-grid">
-            <div class="skill-card reveal-up delay-1">
-                <div class="archival-stamp">SYS-01</div>
-                <h3 class="skill-category">FRONTEND FABRICATION</h3>
-                <ul class="skill-list">
-                    <li>HTML5 & CSS3</li>
-                    <li>JavaScript</li>
-                    <li>TypeScript</li>
-                    <li>React & Flutter</li>
-                </ul>
-            </div>
-            <div class="skill-card reveal-up delay-2">
-                <div class="archival-stamp">SYS-02</div>
-                <h3 class="skill-category">BACKEND LOGIC</h3>
-                <ul class="skill-list">
-                    <li>Node.js</li>
-                    <li>MongoDB</li>
-                    <li>MySQL</li>
-                    <li>Oracle</li>
-                </ul>
-            </div>
-            <div class="skill-card reveal-up delay-3">
-                <div class="archival-stamp">SYS-03</div>
-                <h3 class="skill-category">CLOUD INFRASTRUCTURE</h3>
-                <ul class="skill-list">
-                    <li>AWS</li>
-                    <li>Google Cloud</li>
-                    <li>Docker</li>
-                    <li>Git</li>
-                </ul>
-            </div>
-            <div class="skill-card reveal-up delay-1">
-                <div class="archival-stamp">SYS-04</div>
-                <h3 class="skill-category">SIMULATION & GAMING</h3>
-                <ul class="skill-list">
-                    <li>Unity</li>
-                    <li>Unreal Engine</li>
-                </ul>
-            </div>
-        </div>
-    </section>
-
-    <!-- Section 3: Current Mission -->
-    <section id="mission">
-        <h2 class="section-title reveal-up"><span class="act-prefix">ACT II</span> Active Operations</h2>
-        <div class="timeline">
-            <div class="timeline-item">
-                <div class="timeline-node"></div>
-                <div class="timeline-content">
-                    <div class="archival-stamp">OP: ECOSYSTEM</div>
-                    <h3 class="timeline-title">AI-Powered Infrastructure</h3>
-                    <p class="timeline-desc">Architecting a full suite of SaaS tools designed to automate and elevate the modern workspace.</p>
+                <div class="hero-actions">
+                    <a href="#reel" class="btn btn-primary magnetic" data-cursor><span>Watch the Reel</span></a>
+                    <a href="#origin" class="btn btn-ghost magnetic" data-cursor><span>Read the Story</span></a>
                 </div>
             </div>
-            <div class="timeline-item">
-                <div class="timeline-node"></div>
-                <div class="timeline-content">
-                    <div class="archival-stamp">OP: LOTION</div>
-                    <h3 class="timeline-title">Lotion AI</h3>
-                    <p class="timeline-desc">Developing a powerful Notion alternative infused with generative AI for seamless documentation and thought structuring.</p>
+
+            <div class="hero-subtitle" id="hero-subtitle">
+                <span class="cc-speaker">[ NARRATOR V.O. ]</span>
+                <span class="cc">In a quiet corner of Maharashtra, a builder set out to teach machines to think.</span>
+            </div>
+
+            <div class="scroll-cue" aria-hidden="true">
+                <span>SCROLL</span>
+                <div class="scroll-track"><div class="scroll-thumb"></div></div>
+            </div>
+
+            <div class="hero-frame" aria-hidden="true">
+                <span class="corner tl"></span><span class="corner tr"></span>
+                <span class="corner bl"></span><span class="corner br"></span>
+            </div>
+        </section>
+
+        <!-- ====================== CHAPTER 01 — ORIGIN ====================== -->
+        <section id="origin" class="chapter chapter-origin" data-scene>
+            <div class="section-head">
+                <span class="chapter-no">CHAPTER 01</span>
+                <h2 class="section-title">The Origin</h2>
+            </div>
+
+            <div class="origin-grid">
+                <div class="origin-photo" data-parallax="0.15">
+                    <div class="photo-frame">
+                        <svg viewBox="0 0 400 480" preserveAspectRatio="xMidYMid slice" class="portrait" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="pbg" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#1a1a1a"/>
+                                    <stop offset="100%" stop-color="#000"/>
+                                </linearGradient>
+                                <linearGradient id="prim" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#e8b04b"/>
+                                    <stop offset="100%" stop-color="#00e5ff"/>
+                                </linearGradient>
+                            </defs>
+                            <rect width="400" height="480" fill="url(#pbg)"/>
+                            <g stroke="rgba(0,229,255,0.07)" stroke-width="1">
+                                <path d="M0 60H400M0 120H400M0 180H400M0 240H400M0 300H400M0 360H400M0 420H400"/>
+                                <path d="M60 0V480M120 0V480M180 0V480M240 0V480M300 0V480M360 0V480"/>
+                            </g>
+                            <circle cx="200" cy="180" r="92" fill="none" stroke="rgba(232,176,75,0.18)" stroke-width="2" stroke-dasharray="6 8"/>
+                            <path d="M200 96c-34 0-54 30-54 64 0 34 18 60 36 78 0 0 8 18 8 34h20c0-16 8-34 8-34 18-18 36-44 36-78 0-34-20-64-54-64z" fill="#0c0c0c" stroke="url(#prim)" stroke-width="2.5"/>
+                            <path d="M192 178c-30 0-64 40-84 86l172 0c-20-46-54-86-88-86z" fill="#0c0c0c" stroke="url(#prim)" stroke-width="2.5"/>
+                            <g fill="none" stroke="#00e5ff" stroke-width="1.4" opacity="0.7">
+                                <path d="M176 150l14 16-8 16"/><path d="M224 150l-14 16 8 16"/><circle cx="176" cy="150" r="2.5" fill="#00e5ff"/><circle cx="224" cy="150" r="2.5" fill="#e8b04b"/>
+                            </g>
+                            <rect x="0" y="0" width="400" height="2" fill="rgba(0,229,255,0.5)"><animate attributeName="y" values="-10;480;-10" dur="6s" repeatCount="indefinite"/></rect>
+                        </svg>
+                        <span class="photo-stamp">ARCHIVE 001 · 2024</span>
+                    </div>
+                </div>
+
+                <div class="origin-text">
+                    <p class="lead reveal" data-reveal>
+                        <span class="drop">B</span>orn in <strong>Solapur, Maharashtra</strong>, Girish Lade grew up
+                        fascinated by systems — how things fit together, how they break, and how they can be rebuilt better.
+                    </p>
+                    <p class="reveal" data-reveal data-delay="1">
+                        What began as curiosity became a craft: engineering <em>intelligent software</em> that turns
+                        complexity into clarity. From cloud-native architectures to AI-powered products, every build is
+                        a frame in a larger story about the future of work.
+                    </p>
+                    <div class="origin-stats">
+                        <div class="stat reveal" data-reveal><span class="stat-num" data-count="6">0</span><span class="stat-label">Years Building</span></div>
+                        <div class="stat reveal" data-reveal data-delay="1"><span class="stat-num" data-count="40">0</span><span class="stat-label">Projects Shipped</span></div>
+                        <div class="stat reveal" data-reveal data-delay="2"><span class="stat-num" data-count="12">0</span><span class="stat-label">Technologies</span></div>
+                    </div>
                 </div>
             </div>
-            <div class="timeline-item">
-                <div class="timeline-node"></div>
-                <div class="timeline-content">
-                    <div class="archival-stamp">OP: UTILITY</div>
-                    <h3 class="timeline-title">Developer Tooling</h3>
-                    <p class="timeline-desc">Building API testing tools, HTML/CSS/JS AI enhancers, and automated docs writers to supercharge workflows.</p>
+
+            <div class="subtitle-block" data-subtitles>
+                <span class="cc-speaker">[ GIRISH LADE — ARCHIVAL TAPE 01 ]</span>
+                <span class="cc sub-line">"I never wanted to write ordinary code."</span>
+                <span class="cc sub-line">"I wanted to build things that think alongside you."</span>
+            </div>
+        </section>
+
+        <!-- ====================== CHAPTER 02 — CAPABILITIES ====================== -->
+        <section id="capabilities" class="chapter chapter-caps" data-scene>
+            <div class="section-head">
+                <span class="chapter-no">CHAPTER 02</span>
+                <h2 class="section-title">Capabilities</h2>
+                <p class="section-desc reveal" data-reveal>The full toolkit — captured, catalogued, and ready for the field.</p>
+            </div>
+
+            <div class="caps-grid">
+                <article class="cap-card reveal" data-reveal data-cursor data-tilt>
+                    <span class="cap-index">A1</span>
+                    <h3>Frontend Fabrication</h3>
+                    <ul>
+                        <li>HTML5 · CSS3</li>
+                        <li>JavaScript · TypeScript</li>
+                        <li>React · Flutter</li>
+                    </ul>
+                    <div class="meter"><span data-meter="92"></span></div>
+                </article>
+                <article class="cap-card reveal" data-reveal data-delay="1" data-cursor data-tilt>
+                    <span class="cap-index">A2</span>
+                    <h3>Backend Logic</h3>
+                    <ul>
+                        <li>Node.js</li>
+                        <li>MongoDB · MySQL</li>
+                        <li>Oracle</li>
+                    </ul>
+                    <div class="meter"><span data-meter="86"></span></div>
+                </article>
+                <article class="cap-card reveal" data-reveal data-delay="2" data-cursor data-tilt>
+                    <span class="cap-index">A3</span>
+                    <h3>Cloud Infrastructure</h3>
+                    <ul>
+                        <li>AWS · Google Cloud</li>
+                        <li>Docker</li>
+                        <li>Git · CI/CD</li>
+                    </ul>
+                    <div class="meter"><span data-meter="80"></span></div>
+                </article>
+                <article class="cap-card reveal" data-reveal data-delay="1" data-cursor data-tilt>
+                    <span class="cap-index">A4</span>
+                    <h3>AI & Simulation</h3>
+                    <ul>
+                        <li>Generative AI</li>
+                        <li>Unity · Unreal</li>
+                        <li>ML Pipelines</li>
+                    </ul>
+                    <div class="meter"><span data-meter="88"></span></div>
+                </article>
+            </div>
+        </section>
+
+        <!-- ====================== CHAPTER 03 — THE REEL ====================== -->
+        <section id="reel" class="chapter chapter-reel" data-scene>
+            <div class="section-head">
+                <span class="chapter-no">CHAPTER 03</span>
+                <h2 class="section-title">The Reel</h2>
+                <p class="section-desc reveal" data-reveal>Selected works — the footage that matters.</p>
+            </div>
+
+            <div class="reel-grid">
+                <a href="#" class="reel-item reveal" data-reveal data-cursor data-tilt>
+                    <div class="reel-media" style="--c1:#e8b04b;--c2:#ff5e00">
+                        <span class="reel-play">▶</span>
+                        <span class="reel-duration">02:14</span>
+                    </div>
+                    <div class="reel-info">
+                        <h3>Lotion AI</h3>
+                        <p>An AI-native Notion alternative for thought structuring & docs.</p>
+                        <span class="reel-tag">PRODUCT · AI</span>
+                    </div>
+                </a>
+                <a href="#" class="reel-item reveal" data-reveal data-delay="1" data-cursor data-tilt>
+                    <div class="reel-media" style="--c1:#00e5ff;--c2:#0066ff">
+                        <span class="reel-play">▶</span>
+                        <span class="reel-duration">03:48</span>
+                    </div>
+                    <div class="reel-info">
+                        <h3>Lade Stack Ecosystem</h3>
+                        <p>A suite of SaaS tools automating the modern workspace.</p>
+                        <span class="reel-tag">PLATFORM · CLOUD</span>
+                    </div>
+                </a>
+                <a href="#" class="reel-item reveal" data-reveal data-delay="2" data-cursor data-tilt>
+                    <div class="reel-media" style="--c1:#b04bff;--c2:#ff5e00">
+                        <span class="reel-play">▶</span>
+                        <span class="reel-duration">01:32</span>
+                    </div>
+                    <div class="reel-info">
+                        <h3>Developer Tooling</h3>
+                        <p>API testers, AI enhancers & automated doc writers.</p>
+                        <span class="reel-tag">TOOLING · DX</span>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- ====================== CHAPTER 04 — TIMELINE ====================== -->
+        <section id="timeline" class="chapter chapter-timeline" data-scene>
+            <div class="section-head">
+                <span class="chapter-no">CHAPTER 04</span>
+                <h2 class="section-title">Active Operations</h2>
+            </div>
+
+            <div class="timeline" id="timeline-track">
+                <div class="tl-progress"><span id="tl-progress-fill"></span></div>
+                <div class="tl-item" data-tl>
+                    <div class="tl-node"></div>
+                    <div class="tl-card reveal" data-reveal data-cursor data-tilt>
+                        <span class="tl-stamp">OP: ECOSYSTEM</span>
+                        <span class="tl-year">2024</span>
+                        <h3>AI-Powered Infrastructure</h3>
+                        <p>Architecting a full suite of SaaS tools designed to automate and elevate the modern workspace.</p>
+                    </div>
+                </div>
+                <div class="tl-item" data-tl>
+                    <div class="tl-node"></div>
+                    <div class="tl-card reveal" data-reveal data-delay="1" data-cursor data-tilt>
+                        <span class="tl-stamp">OP: LOTION</span>
+                        <span class="tl-year">2025</span>
+                        <h3>Lotion AI</h3>
+                        <p>A generative-AI Notion alternative for seamless documentation and structured thinking.</p>
+                    </div>
+                </div>
+                <div class="tl-item" data-tl>
+                    <div class="tl-node"></div>
+                    <div class="tl-card reveal" data-reveal data-delay="2" data-cursor data-tilt>
+                        <span class="tl-stamp">OP: UTILITY</span>
+                        <span class="tl-year">2025</span>
+                        <h3>Developer Tooling</h3>
+                        <p>API testing tools, HTML/CSS/JS AI enhancers, and automated documentation writers.</p>
+                    </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- Section 4: Vision -->
-    <section id="vision" class="focus-reveal">
-        <div style="position: absolute; top: 120px; left: 5%; opacity: 0.6;">
-            <h2 class="section-title reveal-up"><span class="act-prefix">ACT III</span> The Horizon</h2>
-        </div>
-        
-        <!-- Cinematic Subtitles -->
-        <div class="subtitle-container">
-            <span class="subtitle-cc subtitle-speaker narrative-line">[Girish Lade - Archival Tape 04]</span>
-            <span class="subtitle-cc narrative-line">"The goal is to empower developers globally...</span><br>
-            <span class="subtitle-cc narrative-line delay-1">through open access tools and intelligent systems."</span><br>
-            <span class="subtitle-cc narrative-line delay-2">"We are paving the way for AI-first infrastructure."</span>
-        </div>
-    </section>
-
-    <!-- Section 5: Final Statement (Credits) -->
-    <section id="closing">
-        <div class="credits-wrapper reveal-item">
-            <div class="credit-role">Subject Matter</div>
-            <div class="credit-name">Girish Lade</div>
-            
-            <div class="credit-role">Core Technology</div>
-            <div class="credit-name">Artificial Intelligence</div>
-            
-            <div class="credit-role">Production Ecosystem</div>
-            <div class="credit-name">Lade Stack</div>
-            
-            <div style="margin-top: 5rem;">
-                <h1 class="closing-main" style="opacity: 1; transform: scale(1);">THIS IS JUST THE BEGINNING</h1>
-                <p class="closing-sub" style="opacity: 1;">THE FUTURE IS BEING BUILT — LINE BY LINE.</p>
+        <!-- ====================== CHAPTER 05 — VOICE ====================== -->
+        <section id="voice" class="chapter chapter-voice" data-scene>
+            <div class="voice-inner">
+                <span class="chapter-no center">CHAPTER 05</span>
+                <blockquote class="voice-quote reveal" data-reveal>
+                    <span class="q-mark">“</span>
+                    The goal is to <em>empower developers globally</em> through open tools and
+                    intelligent systems. We are paving the way for <em>AI-first infrastructure</em>.
+                    <span class="q-mark end">”</span>
+                </blockquote>
+                <div class="voice-attr reveal" data-reveal data-delay="1">
+                    <span class="attr-line"></span>
+                    <span>GIRISH LADE — ARCHIVAL TAPE 04</span>
+                </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- ========================================
-         JAVASCRIPT START
-         ======================================== -->
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
+        <!-- ====================== CONTACT / CREDITS ====================== -->
+        <section id="contact" class="chapter chapter-credits" data-scene>
+            <div class="credits-roll" id="credits-roll">
+                <span class="credit-role">Subject</span>
+                <span class="credit-name">Girish Lade</span>
+                <span class="credit-role">Discipline</span>
+                <span class="credit-name">AI · Cloud · Product</span>
+                <span class="credit-role">Production</span>
+                <span class="credit-name">Lade Stack</span>
+            </div>
 
-            /* ---------------------------------------------------
-               1. INITIAL CINEMATIC LOAD & ENERGY FLASH
-               --------------------------------------------------- */
-            const energyFlash = document.getElementById('energy-flash');
-            setTimeout(() => {
-                energyFlash.style.opacity = '1';
-                energyFlash.style.transform = 'translateX(200vw)';
-                energyFlash.style.transition = 'transform 0.5s ease-in, opacity 0.5s ease-out';
-                
-                setTimeout(() => { energyFlash.remove(); }, 600);
-            }, 500);
+            <div class="contact-block">
+                <h2 class="contact-title reveal" data-reveal>Let's build the<br><em>next frame.</em></h2>
+                <div class="contact-actions">
+                    <a href="mailto:hello@girishlade.dev" class="btn btn-primary magnetic" data-cursor><span>hello@girishlade.dev</span></a>
+                    <a href="#" class="btn btn-ghost magnetic" data-cursor><span>LinkedIn</span></a>
+                    <a href="#" class="btn btn-ghost magnetic" data-cursor><span>GitHub</span></a>
+                </div>
+            </div>
 
-            setTimeout(() => {
-                document.getElementById('avatar-container').classList.add('active');
-                document.getElementById('hero-caption').classList.add('active');
-            }, 800);
+            <footer class="site-footer">
+                <span>© 2026 GIRISH LADE</span>
+                <span class="footer-mid">A DOCUMENTARY PORTFOLIO</span>
+                <span>END OF REEL ▣</span>
+            </footer>
+        </section>
 
-            /* ---------------------------------------------------
-               2. LETTER-BY-LETTER HERO TITLE ANIMATION
-               --------------------------------------------------- */
-            const title = document.getElementById('main-title');
-            const text = title.textContent;
-            title.innerHTML = '';
-            
-            // Wrap each letter in a span
-            [...text].forEach((char, index) => {
-                const span = document.createElement('span');
-                span.textContent = char;
-                span.className = char === ' ' ? 'letter space' : 'letter';
-                if(char === ' ') span.style.width = '20px';
-                span.style.transitionDelay = `${index * 0.08}s`;
-                title.appendChild(span);
-            });
+    </main>
 
-            setTimeout(() => {
-                title.classList.add('active');
-            }, 300);
-
-            /* ---------------------------------------------------
-               3. TYPING EFFECT FOR SUBTITLE
-               --------------------------------------------------- */
-            const subtitleText = "UI/UX Developer • AI Innovator • Founder";
-            const typedTarget = document.getElementById('typed-text');
-            let charIndex = 0;
-
-            function typeWriter() {
-                if (charIndex < subtitleText.length) {
-                    typedTarget.textContent += subtitleText.charAt(charIndex);
-                    charIndex++;
-                    setTimeout(typeWriter, Math.random() * 50 + 50); // Cinematic variable speed
-                }
-            }
-            
-            setTimeout(typeWriter, 1500); // Start typing after title animates
-
-            /* ---------------------------------------------------
-               4. INTERSECTION OBSERVER FOR SCROLL REVEALS
-               --------------------------------------------------- */
-            const observerOptions = {
-                root: null,
-                rootMargin: '0px',
-                threshold: 0.2
-            };
-
-            const revealObserver = new IntersectionObserver((entries, observer) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('active');
-                        // Optional: unobserve after revealing for one-time effect
-                        // observer.unobserve(entry.target);
-                    }
-                });
-            }, observerOptions);
-
-            // Observe standard reveals, section titles, and new documentary components
-            document.querySelectorAll('.reveal-up, .section-title, .closing-main, .closing-sub, .focus-reveal, .credits-wrapper').forEach(el => {
-                revealObserver.observe(el);
-            });
-
-            // Observe Narrative lines with staggering
-            const narrativeObserver = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        const lines = entry.target.querySelectorAll('.narrative-line');
-                        lines.forEach((line, idx) => {
-                            setTimeout(() => {
-                                line.classList.add('active');
-                            }, idx * 400); // Stagger timing
-                        });
-                        narrativeObserver.unobserve(entry.target);
-                    }
-                });
-            }, { threshold: 0.5 });
-            
-            const narrativeContainer = document.querySelector('.narrative-content');
-            if(narrativeContainer) narrativeObserver.observe(narrativeContainer);
-
-            // Observe Timeline items
-            document.querySelectorAll('.timeline-item').forEach(el => {
-                revealObserver.observe(el);
-            });
-
-            /* ---------------------------------------------------
-               5. SKILL CARDS 3D TILT EFFECT
-               --------------------------------------------------- */
-            const cards = document.querySelectorAll('.skill-card');
-            cards.forEach(card => {
-                card.addEventListener('mousemove', e => {
-                    const rect = card.getBoundingClientRect();
-                    const x = e.clientX - rect.left; // x position within the element.
-                    const y = e.clientY - rect.top;  // y position within the element.
-                    
-                    const centerX = rect.width / 2;
-                    const centerY = rect.height / 2;
-                    
-                    const rotateX = ((y - centerY) / centerY) * -10; // Max rotation 10deg
-                    const rotateY = ((x - centerX) / centerX) * 10;
-                    
-                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
-                });
-
-                card.addEventListener('mouseleave', () => {
-                    card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
-                    card.style.transition = 'transform 0.5s ease';
-                });
-
-                card.addEventListener('mouseenter', () => {
-                    card.style.transition = 'transform 0.1s';
-                });
-            });
-
-            /* ---------------------------------------------------
-               6. BACKGROUND PARTICLE SYSTEM (CANVAS)
-               --------------------------------------------------- */
-            const canvas = document.getElementById('particle-canvas');
-            const ctx = canvas.getContext('2d');
-            let particles = [];
-
-            function resizeCanvas() {
-                canvas.width = window.innerWidth;
-                canvas.height = window.innerHeight;
-            }
-            window.addEventListener('resize', resizeCanvas);
-            resizeCanvas();
-
-            class Particle {
-                constructor() {
-                    this.x = Math.random() * canvas.width;
-                    this.y = Math.random() * canvas.height;
-                    this.size = Math.random() * 1.5 + 0.5;
-                    this.speedY = (Math.random() * 0.5 + 0.1) * -1; // Move up slowly
-                    this.speedX = (Math.random() - 0.5) * 0.3;
-                    this.opacity = Math.random() * 0.5;
-                    // Mix of orange and blue particles
-                    this.color = Math.random() > 0.8 ? 'rgba(0, 229, 255,' : 'rgba(255, 94, 0,'; 
-                }
-                update() {
-                    this.y += this.speedY;
-                    this.x += this.speedX;
-                    if (this.y < 0) {
-                        this.y = canvas.height;
-                        this.x = Math.random() * canvas.width;
-                    }
-                }
-                draw() {
-                    ctx.fillStyle = `${this.color}${this.opacity})`;
-                    ctx.beginPath();
-                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-            }
-
-            function initParticles() {
-                particles = [];
-                const particleCount = Math.min(window.innerWidth / 15, 100); // Responsive amount
-                for (let i = 0; i < particleCount; i++) {
-                    particles.push(new Particle());
-                }
-            }
-
-            function animateParticles() {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                particles.forEach(p => {
-                    p.update();
-                    p.draw();
-                });
-                requestAnimationFrame(animateParticles);
-            }
-
-            initParticles();
-            animateParticles();
-
-            /* ---------------------------------------------------
-               7. DOCUMENTARY TIMECODE GENERATOR
-               --------------------------------------------------- */
-            const timecodeEl = document.getElementById('timecode');
-            let frame = 0;
-            let sec = 0;
-            let min = 0;
-            let hr = 1; // Start at 1 hour for that "raw footage" feel
-
-            function updateTimecode() {
-                frame++;
-                if (frame >= 24) { // 24 frames per second cinematic standard
-                    frame = 0;
-                    sec++;
-                    if (sec >= 60) {
-                        sec = 0;
-                        min++;
-                        if (min >= 60) {
-                            min = 0;
-                            hr++;
-                        }
-                    }
-                }
-                
-                const pad = (num) => num.toString().padStart(2, '0');
-                timecodeEl.textContent = `${pad(hr)}:${pad(min)}:${pad(sec)}:${pad(frame)}`;
-                
-                // Run roughly at 24fps
-                setTimeout(updateTimecode, 1000 / 24);
-            }
-            updateTimecode();
-        });
-    </script>
+    <script src="script.js"></script>
 </body>
 </html>
