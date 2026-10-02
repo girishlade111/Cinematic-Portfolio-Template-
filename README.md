@@ -290,3 +290,7 @@ This template is open source and free to use for personal and commercial project
 ---
 
 *Built with obsessive attention to cinematic detail by **Girish Lade** — AI Developer, Founder, Builder.*
+
+---
+
+Built by [Girish Lade](https://ladestack.in) — LadeStack.
